@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FPV Drone Flight Controller | James Young</title>
+    <meta name="description" content="FPV Drone Flight Controller — Personal Project.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+
+    <div class="scroll-progress" aria-hidden="true">
+        <div class="scroll-progress__bar" id="scroll-progress-bar"></div>
+    </div>
+
+    <header class="sticky-bar" id="sticky-bar">
+        <div class="sticky-bar__inner">
+            <a href="../index.html" class="sticky-bar__name">James Young</a>
+            <nav class="sticky-bar__nav" aria-label="Project sections">
+                <a href="#overview" class="sticky-bar__link">Overview</a>
+                <a href="#hardware" class="sticky-bar__link">Hardware</a>
+                <a href="#testing" class="sticky-bar__link">Testing</a>
+                <a href="../index.html#personal-projects" class="u-link">&larr; All Projects</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="page-container">
+
+        <header class="doc-header">
+            <h1 class="doc-header__name">FPV Drone Flight Controller</h1>
+            <div class="doc-header__links">
+                <a href="../index.html#personal-projects" class="u-link">&larr; Back to Home</a>
+                <span class="doc-header__sep" aria-hidden="true">|</span>
+                <span>Personal Projects</span>
+                <span class="doc-header__sep" aria-hidden="true">|</span>
+                <span>2025</span>
+            </div>
+            <p class="doc-header__location">Compact, standardized 30x30 STM32 G4 based flight controller</p>
+        </header>
+
+        <section id="overview" class="doc-section">
+            <h2 class="section-heading">Overview</h2>
+            <div class="indented-prose">
+                <p>
+                    Placeholder overview text for the custom 30x30mm STM32 G4 flight controller. Summarize design goals
+                    around single-sided DFM, clean gyro power delivery, and direct CRSF receiver integration.
+                </p>
+            </div>
+            <div class="project-media-grid">
+                <figure class="project-figure">
+                    <img src="../images/project-placeholder.svg" alt="Flight controller PCB render placeholder" class="project-figure__img">
+                    <figcaption class="project-figure__caption">Figure 1: Placeholder for 30x30 PCB top view / 3D render.</figcaption>
+                </figure>
+                <figure class="project-figure">
+                    <img src="../images/project-placeholder.svg" alt="Assembled board on drone frame placeholder" class="project-figure__img">
+                    <figcaption class="project-figure__caption">Figure 2: Placeholder for assembled flight controller and receiver mount.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <section id="hardware" class="doc-section">
+            <h2 class="section-heading">Hardware &amp; PCB Layout</h2>
+            <div class="entry-list">
+                <article class="entry">
+                    <div class="entry__row">
+                        <span class="entry__title">Power Tree, MCU &amp; Stack-Up</span>
+                        <span class="entry__right">Placeholder</span>
+                    </div>
+                    <ul class="entry__bullets">
+                        <li>Placeholder for monolithic buck regulator design, LDO filtering for IMU noise immunity, and TVS protection.</li>
+                        <li>Placeholder for STM32 G4 pin allocation, ESC/OSD connectors, and single-sided component placement.</li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <section id="testing" class="doc-section">
+            <h2 class="section-heading">Firmware &amp; Flight Testing</h2>
+            <div class="indented-prose">
+                <p>
+                    Placeholder section for Betaflight target configuration, blackbox gyro noise spectrum, and flight test results.
+                </p>
+            </div>
+        </section>
+
+        <footer class="doc-footer">
+            <a href="../index.html#personal-projects" class="u-link">&larr; Back to Portfolio</a>
+            <div class="doc-footer__nav">
+                <a href="ter27-lv-harness.html" class="u-link">&larr; Prev: TER27 Low Voltage Harness</a>
+            </div>
+        </footer>
+
+    </main>
+
+    <script src="../script.js"></script>
+</body>
+</html>

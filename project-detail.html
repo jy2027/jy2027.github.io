@@ -1,76 +1,84 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
-
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Project Detail | James Young</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Project Template | James Young</title>
+    <meta name="description" content="Project detail template — James Young.">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="styles.css">
 </head>
+<body>
 
-<body class="bg-gray-900 text-gray-200">
+    <div class="scroll-progress" aria-hidden="true">
+        <div class="scroll-progress__bar" id="scroll-progress-bar"></div>
+    </div>
 
-    <!-- Header & Navigation -->
-    <header class="bg-gray-900/80 backdrop-blur-sm fixed top-0 left-0 right-0 z-50">
-        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="index.html" class="text-2xl font-bold text-blue-400">James Young</a>
-            <nav>
-                <a href="index.html#projects" class="text-gray-300 hover:text-blue-400 transition-colors">Back to Projects</a>
+    <header class="sticky-bar" id="sticky-bar">
+        <div class="sticky-bar__inner">
+            <a href="index.html" class="sticky-bar__name">James Young</a>
+            <nav class="sticky-bar__nav" aria-label="Project sections">
+                <a href="#overview" class="sticky-bar__link">Overview</a>
+                <a href="#design" class="sticky-bar__link">Design</a>
+                <a href="index.html" class="u-link">&larr; All Projects</a>
             </nav>
         </div>
     </header>
 
-    <main class="container mx-auto px-6 pt-24">
-        <!-- Project Header -->
-        <section class="text-center py-16">
-            <h1 class="text-5xl md:text-6xl font-bold leading-tight mb-4 text-blue-400">Project Title</h1>
-            <p class="text-lg text-gray-400 max-w-2xl mx-auto">A brief one-sentence summary of what this project is all about.</p>
-        </section>
+    <main class="page-container">
 
-        <!-- Project Gallery -->
-        <section class="py-12">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <img src="https://placehold.co/800x600/1a202c/63b3ed?text=Project+Image+1" alt="Project Image 1" class="rounded-lg shadow-lg w-full h-auto object-cover">
-                <img src="https://placehold.co/800x600/1a202c/63b3ed?text=Project+Image+2" alt="Project Image 2" class="rounded-lg shadow-lg w-full h-auto object-cover">
+        <header class="doc-header">
+            <h1 class="doc-header__name">Project Title Placeholder</h1>
+            <div class="doc-header__links">
+                <a href="index.html" class="u-link">&larr; Back to Home</a>
+                <span class="doc-header__sep" aria-hidden="true">|</span>
+                <span>Year Placeholder</span>
+            </div>
+            <p class="doc-header__location">One-line project subtitle placeholder</p>
+        </header>
+
+        <section id="overview" class="doc-section">
+            <h2 class="section-heading">Overview</h2>
+            <div class="indented-prose">
+                <p>
+                    Placeholder overview paragraph for future projects. Copy this template into the projects/ directory
+                    when adding new entries.
+                </p>
+            </div>
+            <div class="project-media-grid">
+                <figure class="project-figure">
+                    <img src="images/project-placeholder.svg" alt="Project photo placeholder" class="project-figure__img">
+                    <figcaption class="project-figure__caption">Figure 1: Placeholder image caption.</figcaption>
+                </figure>
             </div>
         </section>
 
-        <!-- Project Description -->
-        <section class="py-16">
-            <div class="max-w-4xl mx-auto">
-                <h2 class="text-3xl font-bold mb-6">About the Project</h2>
-                <div class="prose prose-invert lg:prose-xl text-gray-300 space-y-4">
-                    <p>
-                        This is where you can write a detailed description of your project. Talk about the problem you were trying to solve, the technologies you used, and the challenges you faced. 
-                    </p>
-                    <p>
-                        You can break down your process, discuss the design choices you made, and explain the outcomes. Using multiple paragraphs helps to keep the content organized and easy to read.
-                    </p>
-                    <p>
-                        Feel free to include technical details, code snippets (if applicable), and any key learnings from the experience. This is your chance to really show off your skills and passion for your work.
-                    </p>
-                </div>
+        <section id="design" class="doc-section">
+            <h2 class="section-heading">Design &amp; Implementation</h2>
+            <div class="entry-list">
+                <article class="entry">
+                    <div class="entry__row">
+                        <span class="entry__title">Subsystem / Hardware Notes</span>
+                        <span class="entry__right">Placeholder</span>
+                    </div>
+                    <ul class="entry__bullets">
+                        <li>Placeholder bullet for schematic capture, simulation, and PCB layout details.</li>
+                    </ul>
+                </article>
             </div>
         </section>
-        
+
+        <footer class="doc-footer">
+            <a href="index.html" class="u-link">&larr; Back to Portfolio</a>
+            <span>&copy; 2026 James Young</span>
+        </footer>
+
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-gray-800/50 mt-20">
-        <div class="container mx-auto px-6 py-8 text-center text-gray-400">
-            <p>&copy; 2025 James Young. All Rights Reserved.</p>
-        </div>
-    </footer>
-
+    <script src="script.js"></script>
 </body>
-
 </html>
-
