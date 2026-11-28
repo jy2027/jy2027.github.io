@@ -45,21 +45,26 @@
         </header>
 
         <section id="overview" class="doc-section">
-            <h2 class="section-heading">Overview</h2>
+            <h2 class="section-heading">Overview and Design Goals</h2>
             <div class="indented-prose">
                 <p>
-                    Placeholder overview text for the custom 30x30mm STM32 G4 flight controller. Summarize design goals
-                    around single-sided DFM, clean gyro power delivery, and direct CRSF receiver integration.
+                    During the COVID-19 pandemic, I took an interest in First-Person-View racing drones and started myself on a fantastic hobby. As a high school student, I had to teach myself many of the  electronics skills and knowledge required to build a drone. I attribute much of this activity to my desire to major in Electrical Engineering in college (though, I have had a love for electronics for as long as I can remember). I have kept up with this hobby and enjoyed my time building and flying drones, while connecting it to my education. Following my first two years at Tufts, and with a summer internship and some Tufts Racing projects that had introduced me to analog PCB design and power electronics under my belt, I was looking at some of my FPV drone components and thinking to myself "wait, I can totally make all of this hardware from scratch".
                 </p>
+                <p>
+                    So, that's what I set out to do. This was my most complex personal project board design to date, and I set some key goals for myself at the beginning of the project:
+                    <ul>
+                        <li>It must support at least a quadcopter, with 4 motor outputs, multiple serial ports for peripherals, and standardized 30.5x30.5mm mounting pattern</li>
+                        <li>It has to be reliable, for safety reasons</li>
+                        <li>The power topology must support clean power for the gyro, with minimal digital noise from the microcontroller. It also must support a 5V / 2A off-board load for a digital action camera, and include a 9V / 1.5A regulator for powering a video transmitter</li>
+                        <li>Since I am paying for this out-of-pocket, it must use readily available and cheap manufacturing (single-sided PCBA, 4-layer board, 1oz/1oz stackup)</li>
+                    </ul>
+                </p>
+                
             </div>
             <div class="project-media-grid">
                 <figure class="project-figure">
-                    <img src="../images/project-placeholder.svg" alt="Flight controller PCB render placeholder" class="project-figure__img">
-                    <figcaption class="project-figure__caption">Figure 1: Placeholder for 30x30 PCB top view / 3D render.</figcaption>
-                </figure>
-                <figure class="project-figure">
-                    <img src="../images/project-placeholder.svg" alt="Assembled board on drone frame placeholder" class="project-figure__img">
-                    <figcaption class="project-figure__caption">Figure 2: Placeholder for assembled flight controller and receiver mount.</figcaption>
+                    <img src="../images/30G4_PCB3D.png" alt="Flight controller PCB render" class="project-figure__img">
+                    <figcaption class="project-figure__caption">30x30 PCB top view / 3D render</figcaption>
                 </figure>
             </div>
         </section>
@@ -69,12 +74,33 @@
             <div class="entry-list">
                 <article class="entry">
                     <div class="entry__row">
-                        <span class="entry__title">Power Tree, MCU &amp; Stack-Up</span>
-                        <span class="entry__right">Placeholder</span>
+                        <span class="entry__title">Power Tree</span>
                     </div>
                     <ul class="entry__bullets">
-                        <li>Placeholder for monolithic buck regulator design, LDO filtering for IMU noise immunity, and TVS protection.</li>
-                        <li>Placeholder for STM32 G4 pin allocation, ESC/OSD connectors, and single-sided component placement.</li>
+                        <li>Two seperate LMQ62440 Monolithic Buck converters are implemented on the board: one handles 9V output for the video transmitter, and the other outputs 5V for the board and peripherals. This component is largely overkill and outputs more current than needed (up to 4 amps), making it comfortably derated in this application.</li>
+                        <li>The STM32 and gyro each have their own 3.3V LDO. This ensures minimal noise coupling from digital signals into the sensitive gyro power supply. The STM32's 3.3V is exposed at some pads, but these are rarely used and have comfortable total current overhead.</li>
+                        <li>The USB-C port is protected via TVS and a diode to ensure that there is no backfeed between a battery connected to the flight controller and the USB power source.</li>
+                    </ul>
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/powertree.png" alt="Schematic of power topology" class="project-figure__img">
+                            <figcaption class="project-figure__caption">Power regulation schematic</figcaption>
+                        </figure>
+                    </div>
+                    <div class="entry__row">
+                        <span class="entry__title">Microcontroller and IMU</span>
+                    </div>
+                    <ul class="entry__bullets">
+                        <li>STM32 G4 was chosen for its compact QFN-48 package, ease of use, and increasing adoption across the UAV industry.</li>
+                        <li>The gyro, an ICM-42688P, is recommended by Betaflight and iNav (open-source flight control firmwares) for its clean outputs with minimal noise or filtering issues.</li>
+                    </ul>
+                    <div class="entry__row">
+                        <span class="entry__title">Layout and Mechanical Features</span>
+                    </div>
+                    <ul class="entry__bullets">
+                        <li>2.54mm / 100mil pin headers were included to allow for direct mounting of extremely common / standardized CRSF-protocol serial radio recievers</li>
+                        <li>Mounting holes support rubber gummies for vibration isolation</li>
+                        <li>Critically, the components are all on the top for cheaper PCBA.</li>
                     </ul>
                 </article>
             </div>
@@ -84,7 +110,10 @@
             <h2 class="section-heading">Firmware &amp; Flight Testing</h2>
             <div class="indented-prose">
                 <p>
-                    Placeholder section for Betaflight target configuration, blackbox gyro noise spectrum, and flight test results.
+                    For an initial bench test, I used an E-load to ensure all power rails are functioning as they should. A quick oscilloscope probe of the switch nodes on the switchers made sure that they were operating correctly and looked stable, and taking them all up to nominal and max loads showed no issues.
+                </p>
+                <p>
+                    Firmware was a bigger hurdle, since this was an unusual microcontroller and gyro combination at the time. Once I got a firmware flashed, I remapped the resources to set it up and put it on a 6s / 5in FPV drone for testing. Under a hover, it flew just as expected!
                 </p>
             </div>
         </section>

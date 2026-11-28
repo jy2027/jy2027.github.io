@@ -453,30 +453,37 @@ body {
 
 .project-media-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1rem;
-    margin: 0.65rem 0 0.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.25rem;
+    margin: 1rem 0 1.15rem;
+    align-items: start;
 }
 
 .project-figure {
     margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .project-figure__img {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 520px;
+    object-fit: contain;
     display: block;
     border: 1px solid var(--rule-subtle);
     border-radius: 4px;
-    background-color: var(--bg-subtle);
+    background-color: #ffffff;
 }
 
 .project-figure__caption {
-    margin-top: 0.35rem;
-    font-size: 0.82rem;
+    margin-top: 0.42rem;
+    font-size: 0.83rem;
     font-style: italic;
     color: var(--ink-muted);
+    text-align: center;
 }
 
 /* ==========================================================================
