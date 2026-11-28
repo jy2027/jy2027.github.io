@@ -48,50 +48,108 @@
             <h2 class="section-heading">Overview</h2>
             <div class="indented-prose">
                 <p>
-                    Placeholder overview text for the High-Voltage Precharge Control Systems project. Describe system
-                    requirements, FSAE rules compliance, and the motivation behind a purely analog fail-safe architecture.
+                    The tractive system on the an FSAE vehicle uses a DC lithium battery pack at a high voltage, with an inverter / motor controller to drive a 3-phase brushless motor. The competition, understandably, prioritizes safety of the driver given the lethal voltages present across the drive system, and the most important design goal is that the high-voltage system can be shut off by any number of e-stops or safety system failures. The safety system includes these "big red buttons" used to shutdown the high voltage system, as well as automated checks by an Insulation Monitoring device to ensure galvanic isolation between the high voltage system and the chassis / low-voltage, and the Battery Management System.
                 </p>
                 <p>
-                    Additional placeholder paragraph for high-level operating principles, HV bus voltage monitoring,
-                    and integration within the Tractive System.
+                    Since the inverter is a switching, 3-phase half bridge device, it has a large input capacitance to smooth the DC bus voltage at the input of the IGBTs. This capacitance is substantial - on the Cascadia / Borg Warner CM200DZ (Tufts Racing's inverter of choice), this DC link capacitor is 255 microfarad. To turn the high voltage systems on and off, contactors are used within the battery / Accumulator container, which when opened, contain all high voltage within the accumulator box.
+                </p>
+                <p>
+                    Given this link capacitor, turning on the Isolation Relays / contactors creates a massive inrush current. This can cause damage to a number of devices, but the most dangerous failure is a welding on the isolation relays. This would prevent the high voltage system from being able to turn off when commanded. To keep this failure from occuring, a pre-charge circuit is used, where a secondary relay with a resistor is used to slowly bring the link capacitor up to bus voltage, before enabling the low-impedance contactor path for vehicle operation.
                 </p>
             </div>
-            <div class="project-media-grid">
+            <div class="project-media-grid" style="--grid-cols: 1fr 1.75fr;">
                 <figure class="project-figure">
-                    <img src="../images/project-placeholder.svg" alt="PCB render or photo placeholder" class="project-figure__img">
-                    <figcaption class="project-figure__caption">Figure 1: Placeholder for assembled PCB photo or 3D render.</figcaption>
+                    <img src="../images/Precharge_1.png" alt="Precharge V.1" class="project-figure__img">
+                    <figcaption class="project-figure__caption">Precharge, Version 1</figcaption>
                 </figure>
                 <figure class="project-figure">
-                    <img src="../images/project-placeholder.svg" alt="System block diagram placeholder" class="project-figure__img">
-                    <figcaption class="project-figure__caption">Figure 2: Placeholder for HV isolation and precharge block diagram.</figcaption>
+                    <img src="../images/Precharge_2.png" alt="Precharge V.2" class="project-figure__img">
+                    <figcaption class="project-figure__caption">Precharge, Version 2</figcaption>
                 </figure>
             </div>
         </section>
 
         <section id="design" class="doc-section">
-            <h2 class="section-heading">Circuit &amp; PCB Design</h2>
+            <h2 class="section-heading">Version 1 / Tufts Racing <i>First Charge</i> 2025-2026</h2>
             <div class="entry-list">
                 <article class="entry">
                     <div class="entry__row">
-                        <span class="entry__title">Schematic &amp; Isolation Architecture</span>
-                        <span class="entry__right">Placeholder</span>
+                        <span class="entry__title">Architecture Design</span>
                     </div>
-                    <ul class="entry__bullets">
-                        <li>Placeholder for galvanic isolation sensing circuitry, comparator thresholds, and hysteresis calculations.</li>
-                        <li>Placeholder for relay/contactor sequencing logic, fault latching, and creepage/clearance layout rules.</li>
-                    </ul>
+                    <div class="indented-prose">
+                    <p>
+                        Fundamentally, the precharge controller must (1) activate the precharge contactor, (2) monitor the difference in voltage between the battery pack and the inverter, and (3) close the primary contactor once the 90% voltage threshold is reached.
+                    </p>
+                    <p>
+                        On Tufts' 2026 competition vehicle, it used a two-sidepod accumulator system, where each sidepod of the vehicle contained half of the batteries and the two sides were in series with each other. This made it nearly impossible to actually measure the voltage of the inverter (referenced to HV-) and the voltage of the pack (referenced to HV-) safely.
+                    </p>
+                    <p>
+                        To circumvent this problem, this controller instead would measure the voltage across the resistor. Since this was one of only two series components connected to the battery pack, the voltage dropped across the resistor represented the total difference in voltage between the battery pack and the inverter. When the voltage difference reached the threshold (approaching zero), the primary contactor could close.
+                    </p>
+                    <div class="entry__row">
+                        <span class="entry__title">Schematic Design</span>
+                    </div>
+                    <p>
+                        An additional hurdle in this project was isolated voltage measurement. To safely measure the voltage across this resistor (which is not chassis-ground referenced), a complete galvanic isolation barrier must maintained. The TI AMC1311BDWV op-amp was perfect for this purpose: with a fixed gain of one, it can be fed the measured voltage through a simple high-impedance resistor divider. Since the IC's internal isolation is up to 5kV RMS, this more than satisfies the rating requirement and meets creepage requirements when a slot is placed under it.
+                    </p>
+                    <p>
+                        To ground-reference the op-amp's measured, scaled, differential voltage; there is an additional simple single op-amp used in a unity-gain configuration. This signal (scaled pack voltage) is then fed to an LM2903 comparator, which compares it against a reference voltage (which sets the threshold). Using a trimpot, this reference is adjustable.
+                    </p>
+                    <p>
+                        Finally, the output of this comparator is used as the clock input of a D-latch. When the threshold is reached, the edge of the output triggers the D-latch (which has a constant-high D input) to pass the high signal to the output. This then triggers the primary contact to close through an amplifying MOSFET and relay, which is latched in place until the board is power cycled. (Any safety system failures completely remove power to the board and reset the process).
+                    </p>
+                    <p>
+                        To provide isolated bias supply for the high-voltage side of the AMC1311, a Traco Power monolithic bias supply module was used.
+                    </p>
+                    <div class="pdf-attachment">
+                        <a href="../images/Precharge_1.pdf" target="_blank" rel="noopener noreferrer" class="pdf-attachment__thumb" aria-label="Open schematic PDF">
+                            <iframe src="../images/Precharge_1.pdf#toolbar=0&navpanes=0&scrollbar=0&view=Fit" class="pdf-attachment__embed" tabindex="-1" aria-hidden="true"></iframe>
+                        </a>
+                        <div class="pdf-attachment__body">
+                            <span class="pdf-attachment__title">Full Schematic — Rev 1.0</span>
+                            <span class="pdf-attachment__meta">PDF &middot; Sheet 1 Preview</span>
+                            <div class="pdf-attachment__actions">
+                                <a href="../images/Precharge_1.pdf" download class="u-link u-link--strong">Download PDF &darr;</a>
+                                <a href="../images/Precharge_1.pdf" target="_blank" rel="noopener noreferrer" class="u-link">Open &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="entry__row">
+                        <span class="entry__title">Hardware Design</span>
+                    </div>
+                    <p>
+                        Standard best practices were followed in hardware design to keep high EMI switching currents from the bias supply away from the sensitive analog circuits. Additionally, a slot was added to increase creepage underneath the isolated op-amp.
+                    </p>
+                    <div class="entry__row">
+                        <span class="entry__title">Testing</span>
+                    </div>
+                    <p>
+                        One predictable problem showed up in the first test of this board, which was that the output immediately latched in the "precharge complete" state. This was due to a timing error in the logic on startup. Since the precharge relay (which drives the resistor) is tied to the same power source of the controller board, there is a race condition when the board is powered. Until the precharge relay closes, no current is flowing through the resistor, and the measured current is zero. In addition, the output of the AMC1311 floats until it has initialized properly which depends on the startup time of the bias supply module. 
+                    </p>
+                    <p>
+                        All of these require that the latch has some complete delay of input acknowledgement until everything is fully initialized. The D-latch used features an asynchronous clear pin, which is perfect for this function: increasing the RC constant present at this pin provides a delay before any clock edge will be 'listened to'. In the meantime, the output will stay safely low.
+                    </p>
+                    <p>
+                        Once the capacitance was increased to allow a conservative boot-up delay, the controller functioned perfectly and without a hitch through the 2026 testing and competition.
+                    </p>
+                    
+
                 </article>
             </div>
         </section>
 
         <section id="testing" class="doc-section">
-            <h2 class="section-heading">Validation &amp; Results</h2>
+            <h2 class="section-heading">Version 2 / Tufts Racing <i>TER27</i> 2026-2027</h2>
             <div class="indented-prose">
                 <p>
                     Placeholder section for oscilloscope captures, precharge RC curve verification, bench testing data,
                     and vehicle integration notes.
                 </p>
             </div>
+            <ul class="entry__bullets">
+                        <li>Placeholder for galvanic isolation sensing circuitry, comparator thresholds, and hysteresis calculations.</li>
+                        <li>Placeholder for relay/contactor sequencing logic, fault latching, and creepage/clearance layout rules.</li>
+                    </ul>
         </section>
 
         <footer class="doc-footer">

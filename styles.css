@@ -453,10 +453,10 @@ body {
 
 .project-media-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: var(--grid-cols, repeat(auto-fit, minmax(240px, 1fr)));
     gap: 1.25rem;
     margin: 1rem 0 1.15rem;
-    align-items: start;
+    align-items: end;
 }
 
 .project-figure {
@@ -466,11 +466,24 @@ body {
     align-items: center;
 }
 
+/* Preset size modifiers — usable on .project-media-grid or individual .project-figure */
+.is-sm {
+    --img-max-height: 200px;
+}
+
+.is-md {
+    --img-max-height: 300px;
+}
+
+.is-lg {
+    --img-max-height: 420px;
+}
+
 .project-figure__img {
-    width: auto;
-    max-width: 100%;
-    height: auto;
-    max-height: 520px;
+    width: var(--img-width, auto);
+    max-width: var(--img-max-width, 100%);
+    height: var(--img-height, auto);
+    max-height: var(--img-max-height, 520px);
     object-fit: contain;
     display: block;
     border: 1px solid var(--rule-subtle);
@@ -625,6 +638,9 @@ body {
     }
     .sticky-bar__inner {
         padding: 0.5rem 1rem;
+    }
+    .project-media-grid {
+        grid-template-columns: 1fr;
     }
 }
 
