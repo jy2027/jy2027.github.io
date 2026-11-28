@@ -487,6 +487,96 @@ body {
 }
 
 /* ==========================================================================
+   Schematic / Document PDF Download Card with Small Preview
+   ========================================================================== */
+
+.pdf-attachment {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    margin: 0.7rem 0;
+    padding: 0.55rem 0.75rem;
+    border: 1px solid var(--rule-subtle);
+    border-radius: 4px;
+    background-color: var(--bg-subtle);
+    max-width: 520px;
+}
+
+.pdf-attachment__thumb {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 112px;
+    height: 80px;
+    flex-shrink: 0;
+    background-color: #ffffff;
+    border: 1px solid var(--rule-subtle);
+    border-radius: 3px;
+    overflow: hidden;
+    text-decoration: none;
+    transition: border-color 160ms var(--ease-out), transform 160ms var(--ease-out);
+}
+
+.pdf-attachment__thumb:hover,
+.pdf-attachment__thumb:focus-visible {
+    border-color: var(--ink);
+    transform: translateY(-1px);
+    outline: none;
+}
+
+.pdf-attachment__img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
+
+.pdf-attachment__embed {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 448px;
+    height: 320px;
+    border: 0;
+    transform: scale(0.25);
+    transform-origin: top left;
+    pointer-events: none;
+    background-color: #ffffff;
+}
+
+.pdf-attachment__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-width: 0;
+}
+
+.pdf-attachment__title {
+    font-weight: 700;
+    font-size: 0.93rem;
+    color: var(--ink);
+    line-height: 1.3;
+}
+
+.pdf-attachment__meta {
+    font-size: 0.82rem;
+    font-style: italic;
+    color: var(--ink-muted);
+}
+
+.pdf-attachment__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.22rem;
+    font-size: 0.85rem;
+}
+
+/* ==========================================================================
    Minimal Footer
    ========================================================================== */
 
