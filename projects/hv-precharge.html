@@ -99,7 +99,7 @@
                         Finally, the output of this comparator is used as the clock input of a D-latch. When the threshold is reached, the edge of the output triggers the D-latch (which has a constant-high D input) to pass the high signal to the output. This then triggers the primary contact to close through an amplifying MOSFET and relay, which is latched in place until the board is power cycled. (Any safety system failures completely remove power to the board and reset the process).
                     </p>
                     <p>
-                        To provide isolated bias supply for the high-voltage side of the AMC1311, a Traco Power monolithic bias supply module was used.
+                        To provide isolated bias supply for the high-voltage side of the AMC1311, a Traco Power isolated bias supply module was used.
                     </p>
                     <div class="pdf-attachment">
                         <a href="../images/Precharge_1.pdf" target="_blank" rel="noopener noreferrer" class="pdf-attachment__thumb" aria-label="Open schematic PDF">
@@ -132,7 +132,12 @@
                     <p>
                         Once the capacitance was increased to allow a conservative boot-up delay, the controller functioned perfectly and without a hitch through the 2026 testing and competition.
                     </p>
-                    
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/FirstCharge_BrakeTest_Action.jpg" alt="Brake Testing, FHE '26" class="project-figure__img">
+                            <figcaption class="project-figure__caption">Vehicle testing at FH+E 2026, with working precharge :)</figcaption>
+                        </figure>
+                    </div>
 
                 </article>
             </div>
@@ -142,8 +147,7 @@
             <h2 class="section-heading">Version 2 / Tufts Racing <i>TER27</i> 2026-2027</h2>
             <div class="indented-prose">
                 <p>
-                    Placeholder section for oscilloscope captures, precharge RC curve verification, bench testing data,
-                    and vehicle integration notes.
+                    While the Version 1 hardware in First Charge worked great throughout the competition, there were a few improvements I wanted to make to the reliability and long-term safety / failure modes for the coming year. TER27 is Tufts' completely brand-new vehicle for the 2027 competition season, including a completely redesigned chassis, battery system and powertrain, suspension, and low-voltage systems. This allowed me the opportunity to 
                 </p>
             </div>
             <ul class="entry__bullets">
