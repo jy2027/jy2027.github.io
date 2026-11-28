@@ -48,18 +48,23 @@
             <h2 class="section-heading">Overview</h2>
             <div class="indented-prose">
                 <p>
-                    Placeholder overview text for the TER27 Low Voltage Harness. Outline system-wide interconnect
-                    goals, environmental sealing, serviceability, and chassis routing constraints.
+                    On any vehicle, a reliable and safe wiring harness is critical to proper vehicle function. For the Tufts Racing TER27 competition vehicle, the goals are no different: reliability, safety, and modularity. This project set out to accomplish a wiring harness that:
                 </p>
+                <ul class="entry__bullets">
+                        <li>Reliably connects analog and digital signals across the vehicle</li>
+                        <li>Uses appropriate wire guages to add minimum weight</li>
+                        <li>Seals water intrusion from sensitive electronics and enclosures</li>
+                        <li>Looks good and makes the team look legit at design judging</li>
+                    </ul>
             </div>
             <div class="project-media-grid">
                 <figure class="project-figure">
-                    <img src="../images/project-placeholder.svg" alt="Harness schematic or routing diagram placeholder" class="project-figure__img">
-                    <figcaption class="project-figure__caption">Figure 1: Placeholder for harness topology and pinout documentation.</figcaption>
+                    <img src="../images/Harness_MC.png" alt="Harness schematic, motor controller" class="project-figure__img">
+                    <figcaption class="project-figure__caption">Motor Controller Harness.</figcaption>
                 </figure>
                 <figure class="project-figure">
-                    <img src="../images/project-placeholder.svg" alt="Autosport connector assembly placeholder" class="project-figure__img">
-                    <figcaption class="project-figure__caption">Figure 2: Placeholder for concentric twisting, boots, and sealed connectors.</figcaption>
+                    <img src="../images/Harness_Front.png" alt="Harness schematic, front of car" class="project-figure__img">
+                    <figcaption class="project-figure__caption">Front of Car Harness.</figcaption>
                 </figure>
             </div>
         </section>
@@ -69,13 +74,23 @@
             <div class="entry-list">
                 <article class="entry">
                     <div class="entry__row">
-                        <span class="entry__title">Connector Selection, Waterproofing &amp; Modularity</span>
-                        <span class="entry__right">Placeholder</span>
+                        <span class="entry__title">Overall Design Methodology</span>
                     </div>
-                    <ul class="entry__bullets">
-                        <li>Placeholder for wire gauge sizing, Tefzel insulation, DR-25 sleeving, and strain-relief standards.</li>
-                        <li>Placeholder for full vehicle wiring schematics, CAN bus termination layout, and sub-harness modularity.</li>
-                    </ul>
+                    <p>
+                        To ensure future modularity, each harness strand terminates at the Low Voltage Enclosure, a plastic, sealed enclosure behind the seat housing most of the vehicle's safety system and power distribution hardware. This means that future modifications to the vehicle's subsystems may require replacement of one section of harness, but that section can be unplugged and replaced (rather than one continuous stretch of wiring that cannot be modified).
+                    </p>
+                    <p>
+                        Using RapidHarness design software allows setting lengths and generating comprehensive cut lists and BOMs for each section of the harness.
+                    </p>
+                    <span class="entry__title">Connectors, interconnects, and waterproofing</span>
+                    <p>
+                        To ensure complete weather sealing, connectors of choice are TE Connectivity Deutsch and Mil Spec MS347X series connectors. These feature integrated gasket mechanicsms and secure positive latching so they will not vibrate apart. For all sections of the harness, Sumitomo Sumitube heat-shrink tubing will be applied, with heat-shrink boot junctions around the harness bundle to seal the harness. This provides added waterproofing redundancy to the system, as water cannot penetrate even around the wires in the harness. Additionally, this makes the harness look cool, and provides critical strain relief to individual wires.
+                    </p>
+                    <span class="entry__title">Wire and Terminations</span>
+                    <p>
+                        Compatible closed-barrel crimps are used across the vehicle where possible, with brazed-terminal ring terminals used where needed. Wire is all TXL with color-coding to improve debugging. Overall maximum size is 16 guage for power connections, while most wires are 20 guage. The thin walls of TXL help keep bundles small.
+                    </p>
+                    
                 </article>
             </div>
         </section>
@@ -84,8 +99,7 @@
             <h2 class="section-heading">Manufacturing &amp; Verification</h2>
             <div class="indented-prose">
                 <p>
-                    Placeholder section for formboard build photos, crimp pull-testing, continuity/isolation checks,
-                    and on-car fitment notes.
+                    Fabrication in progress...
                 </p>
             </div>
         </section>

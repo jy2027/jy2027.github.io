@@ -135,7 +135,7 @@
                     <div class="project-media-grid">
                         <figure class="project-figure">
                             <img src="../images/FirstCharge_BrakeTest_Action.jpg" alt="Brake Testing, FHE '26" class="project-figure__img">
-                            <figcaption class="project-figure__caption">Vehicle testing at FH+E 2026, with working precharge :)</figcaption>
+                            <figcaption class="project-figure__caption">Vehicle testing at FH+E 2026, with working precharge </figcaption>
                         </figure>
                     </div>
 
@@ -147,13 +147,58 @@
             <h2 class="section-heading">Version 2 / Tufts Racing <i>TER27</i> 2026-2027</h2>
             <div class="indented-prose">
                 <p>
-                    While the Version 1 hardware in First Charge worked great throughout the competition, there were a few improvements I wanted to make to the reliability and long-term safety / failure modes for the coming year. TER27 is Tufts' completely brand-new vehicle for the 2027 competition season, including a completely redesigned chassis, battery system and powertrain, suspension, and low-voltage systems. This allowed me the opportunity to 
+                    While the Version 1 hardware in First Charge worked great throughout the competition, there were a few improvements I wanted to make to the reliability and long-term safety / failure modes for the coming year. TER27 is Tufts' completely brand-new vehicle for the 2027 competition season, including a completely redesigned chassis, battery system and powertrain, suspension, and low-voltage systems. This allowed me the opportunity to refine the prior precharge design, while working with new packaging availability within the Accumulator box.
                 </p>
-            </div>
-            <ul class="entry__bullets">
-                        <li>Placeholder for galvanic isolation sensing circuitry, comparator thresholds, and hysteresis calculations.</li>
-                        <li>Placeholder for relay/contactor sequencing logic, fault latching, and creepage/clearance layout rules.</li>
+                <p>
+                    One particularly concerning failure mode was a potential bypass of all precharge functionality if a sense wire was disconnected or became damaged. Additionally, there were no feasibility checks of the measured values, or built-in power good output functionality for further system sequencing. To rectify these, I set the below goals:
+
+                </p>
+                <ul class="entry__bullets">
+                        <li>Transition to an actual differential voltage comparison (each side as an absolute voltage, compared relatively). This allows for independent logic to monitor the pack and inverter voltages, and is not dependent on resistor current like the last implementation.</li>
+                        <li>Add further sanity checks for broken wires.</li>
+                        <li>Add sequencing capabilities.</li>
+                        <li>Directly control all of the isolation relays in the system, working as a power distribution board of sorts (with more features)</li>
                     </ul>
+                <p>
+                    To add these additional features, the original topology's isolated AMC1311, bias supply, and unity-gain op-amp to ground reference the measurement was duplicated (one of these isolated measurements is for the pack, and the other is for the inverter). This allowed me to add a logic threshold that does not allow the latch to trip unless the battery pack is measured at >60VDC (to ensure no broken wire) and the inverter is charged to more than 90% of the pack (which accomplishes precharge and the inherent open-circuit check). 
+                </p>
+                <p>
+                    To ensure the voltage-divider connected to the pack does not add a parasitic drain, a PhotoMOS solid state relay is used to switch this connection on when the controller is powered.
+                </p>
+                <p>
+                    An Infineon high-side load switch is used to control the contactors, with TVS diodes to suppress inductive spikes on each. In addition, a simple 555 timer circuit provides safe delay timings to turn off the precharge relay once the primary contactor has closed, and enable a power-good output for upstream devices. Additionally, a comparator channel is used to signal when the Ready to Move Light should turn on, a competition requirement to make it clear when high voltage is present.
+                </p>
+                <div class="pdf-attachment">
+                        <a href="../images/Precharge_2.pdf" target="_blank" rel="noopener noreferrer" class="pdf-attachment__thumb" aria-label="Open schematic PDF">
+                            <iframe src="../images/Precharge_2.pdf#toolbar=0&navpanes=0&scrollbar=0&view=Fit" class="pdf-attachment__embed" tabindex="-1" aria-hidden="true"></iframe>
+                        </a>
+                        <div class="pdf-attachment__body">
+                            <span class="pdf-attachment__title">Full Schematic — Rev 2.0</span>
+                            <span class="pdf-attachment__meta">PDF &middot; Sheet 1 Preview</span>
+                            <div class="pdf-attachment__actions">
+                                <a href="../images/Precharge_2.pdf" download class="u-link u-link--strong">Download PDF &darr;</a>
+                                <a href="../images/Precharge_2.pdf" target="_blank" rel="noopener noreferrer" class="u-link">Open &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                    <p>
+                        The hardware design was similar to the single-isolated-measurement version, but double. With the two isolated op-amp, topology a creepage region between the pack section and the inverter was enforced. Slots were again used to increase creepage around isolated ICs. 
+                    </p>
+                    <div class="entry__row">
+                        <span class="entry__title">Testing</span>
+                    </div>
+                    <p>
+                        From bench tests, all thresholds behave as expected and can be easily dialed in for high accuracy with potentiometers. The load switch does not see transient spikes beyond its ratings due to the effective TVS diodes. Overall, the board works and is waiting to be installed into the TER27 accumulator. <i>Will update...</i>
+                    </p>
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/Precharge_2_Test.jpg" alt="Testing Setup, Precharge Rev. 2" class="project-figure__img">
+                            <figcaption class="project-figure__caption">Quick test bench after assembly to check board function, Precharge V.2 </figcaption>
+                        </figure>
+                    </div>
+
+            </div>
+            
         </section>
 
         <footer class="doc-footer">
