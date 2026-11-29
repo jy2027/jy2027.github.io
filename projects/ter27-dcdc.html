@@ -22,9 +22,10 @@
         <div class="sticky-bar__inner">
             <a href="../index.html" class="sticky-bar__name">James Young</a>
             <nav class="sticky-bar__nav" aria-label="Project sections">
-                <a href="#overview" class="sticky-bar__link">Overview</a>
-                <a href="#converters" class="sticky-bar__link">Converters</a>
-                <a href="#testing" class="sticky-bar__link">Testing</a>
+                <a href="#overview" class="sticky-bar__link">System Overview</a>
+                <a href="#2-sw-forward" class="sticky-bar__link">2-Switch Forward</a>
+                <a href="#lv-charger" class="sticky-bar__link">LV Charger</a>
+                <a href="#pump-buck" class="sticky-bar__link">Pump Buck</a>
                 <a href="../index.html#fsae" class="u-link">&larr; All Projects</a>
             </nav>
         </div>
@@ -48,66 +49,291 @@
             <h2 class="section-heading">System Overview</h2>
             <div class="indented-prose">
                 <p>
-                    Placeholder overview text for the TER27 cascaded DC-DC power distribution architecture, stepping
-                    230&ndash;500V tractive system voltage down to an intermediate 48V bus and dedicated low-voltage rails.
+                    As part of TER27, the Tufts Racing Team's all-new vehicle for the 2027 competition season, I wanted to challenge myself with a full DC-DC converter topology. From a high level, the vehicle behaves similarly to that of a gasoline car, where there is a compact 'starter' battery (in this case, a ReLiOn LiFePO4 Lithium Phosphate 5Ah / 14.5V battery) which is used to power critical safety systems such as battery management and insulation monitoring / ground fault detection. Once these interlocks have approved the vehicle's startup, the low-voltage battery is used to power the isolation contactors within the battery box, enabling high-voltage current flow to the inverter. Additionally, a DC-DC converter is used to provide power from the high-voltage battery pack to recharge the low-voltage battery and power heavy low-voltage loads. In this way, the isolated DC-DC converter behaves sort of like a combustion vehicle's alternator to support the low voltage electrics while driving.
+                </p>
+                <p>
+                    On TER27, the extremely compact low-voltage battery would be discharged quickly even with nominal expected current draws of less than 5A continuous. In order to confidently make it through at least a 1 hour drive, this battery must be actively recharged while the car is operating. In addition, the electric coolant pump for the watercooling system can pull up to 10 amps, which would rapidly deplete the low voltage battery.
+                </p>
+                <p>
+                    Off-the-shelf solutions all had issues that made this a difficult problem. Given the wide input voltage range of our 110S4P 21700-cell pack, the battery could range from 275 to 462V, and input voltage could rapidly fluctuate given the inverter's power demands. Many OTS converters were designed for telecom applications, which typically have narrower input ranges. Others were skewed at higher voltages (providing nice overhead, but the UVLO could potentially activate while driving). The team's prior DC-DC converter would operate and handle the voltage range, but required extensive power derating that would require two seperate converters for the demand (200W nominal / 245W peak).
+                </p>
+                <p>
+                    As a challenge for myself, I decided to design this entire system from scratch. To facilitate simpler testing and documentation, this was broken down into two stages, High-voltage (250-500V) to 48VDC isolated, and 48VDC to 11.5 and 14.5V for the pump and battery charging respectively. The goal was to at least meet a comparable OTS solution's efficiency of 78%.
                 </p>
             </div>
             <div class="project-media-grid">
                 <figure class="project-figure">
-                    <img src="../images/project-placeholder.svg" alt="Cascaded DC-DC architecture placeholder" class="project-figure__img">
-                    <figcaption class="project-figure__caption">Figure 1: Placeholder for cascaded converter system diagram.</figcaption>
-                </figure>
-                <figure class="project-figure">
-                    <img src="../images/project-placeholder.svg" alt="Converter PCB layout placeholder" class="project-figure__img">
-                    <figcaption class="project-figure__caption">Figure 2: Placeholder for PCB layout / magnetics assembly.</figcaption>
+                    <img src="../images/dcdc_block.png" alt="DC-DC block diagram" class="project-figure__img">
+                    <figcaption class="project-figure__caption">System diagram</figcaption>
                 </figure>
             </div>
         </section>
 
-        <section id="converters" class="doc-section">
-            <h2 class="section-heading">Converter Stages</h2>
+        <section id="2-sw-forward" class="doc-section">
+            <h2 class="section-heading">Stage 1: Isolated 2-Switch Forward</h2>
             <div class="entry-list">
-                <article class="entry">
+                <article class="indented-prose">
                     <div class="entry__row">
-                        <span class="entry__title">Stage 1: Isolated 2-Switch Forward Converter</span>
-                        <span class="entry__right">230&ndash;500V to 48V, 250W</span>
+                        <span class="entry__title">Overview</span>
+                        
                     </div>
+                    <p>
+                        I chose the topology of the converter to be 2-switch forward. There's a number of topology options that could have worked. Two-switch forward had a few key criteria going for it:
+                    </p>
                     <ul class="entry__bullets">
-                        <li>Placeholder for transformer design, primary/secondary switching selection, and loop compensation.</li>
+                        <li>MOSFETs on the primary side are not exposed to excess voltage stress</li>
+                        <li>
+                            Control is straightforward and can be implemented with off-the-shelf PWM controller (such as TI UC3845)
+                        </li>
+                        <li>
+                            There are many reference designs available
+                        </li>
+                        <li>
+                            Due to the cascade topology I don't need too many transformer turns.
+                        </li>
                     </ul>
+                    <p>
+                        While a resonant LLC / phase shifted full-bridge would achieve greater effeciency, the complexity of the control loop makes it less attractive. 2-switch forward will be sufficiently effective for our application and is much easier to implement. For all topologies, custom magnetics would be required, so this wasn't a pro or con for any of the options.
+                    </p>
+                    <p>
+                        For the remainder of the converter, I designed to maximize longevity, simplicity, and reliability. The output is rectified using diodes, which are simple, cheap, and do not pose a control problem over the isolation barrier. The ADUM4190 isolated error amplifier was used in lieu of an optocoupler to provide a better feedback path with more predictable performance that I could model using a parameterized opamp in Simplis.
+                    </p>
+                    <div class="entry__row">
+                        <span class="entry__title">Magnetics</span>
+                    </div>
+                    <p>
+                        The 2-switch forward topology is restricted to a hard 50% duty cycle cutoff to allow the core to reset. This means that the transformer must be designed to handle the volt-second product of a 50 percent duty cycle pulse at the maximum input voltage. At a switching frequency of 200 kHz, this could be up to 1125 Volt-microsecond, which instills fear into many transformer cores. With such a high volt-second product, a small core is prone to saturation. For this project, I worked with a vendor to assist with design and fab of the transformer. The final design uses an ETD49 core / bobbin, with 2x 9-turn windings on the primary and secondary. On the primary, these are in series; on the secondary, these are in parallel. This produces a total Np/Ns of 2 (18/9), which leaves comfortable control overhead in both directions. The transformer is rated at 300W, which the converter should be able to handle, although on the vehicle the output protections and current-mode-control restrict the total power to 250W.
+                    </p>
+                    <div class="entry__row">
+                        <span class="entry__title">Controller, Control Loop, and Isolation</span>
+                    </div>
+                    <p>
+                        The controller is the TI UC3845. This is a very common PWM controller, has reference designs, and is well documented. Additionally, it has a SIMPLIS model which is hugely helpful for modeling control loop behavior. Being a current-mode controller it also allows for hardware limiting the transformer current.
+                    </p>
+                    <p>
+                        The ADUM4190 isolated error amplifier is a fantastic device to replace a typical optocoupler. Being an error amplifier that uses a digital isolator over the barrier, it allows for control loop compensation on the secondary (low voltage) side, which is easier to implement. It is rated for high isolation and keeps most of the control electronics on the secondary side. Using this ended up causing some challenges to the enable / disable / soft start, but there weren't many options that implemented these anyway...
+                    </p>
+                    <div class="entry__row">
+                        <span class="entry__title">Gate Drive, Current Sense, and Bias Supplies</span>
+                    </div>
+                    <p>
+                        To drive the gates, Infineon 1ED3120MC12H were used. These are almost certainly overkill, but are fairly compact, rated for substantial isolation voltage overhead, and have some silly high gate driving current capability. Both the high-side and low-side MOSFET use an isolated driver (to match prop delays) and use a bias supply to ensure gate driving does not cause issues with current sense accuracy in the control loop. 
+                    </p>
+                    <p>
+                        LTM8067 "Micromodule" bias supplies were used for gate drive, which feature an incredibly small BGA package and more than enough current capability to comfortably switch MOSFETs at 200-250kHz. Beyond their miniscule size, they are very expensive parts at >$30 each (at time of writing), and challenging to hand-rework due to the BGA, but are well suited for this application so I used them.
+                    </p>
+                    <p>
+                        MOSFETs are Infineon IPT65R040CM8. These have fairly low gate charge, plenty of current overhead, and good package thermal dissapation.
+                    </p>
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/DCDC_PowerStageInput.png" alt="DC-DC Primary Side Power Stage" class="project-figure__img">
+                            <figcaption class="project-figure__caption">Primary-side power stage 3D view, see schematic for details</figcaption>
+                        </figure>
+                    </div>
+                    <div class="entry__row">
+                        <span class="entry__title">Other Power Stage Stuff</span>
+                    </div>
+                    <p>
+                        2x 10 microfarad film capacitors are used as the link capacitor to the input of the converter. These have fairly low ESR and are relatively small, or at least fine. While 20uF is not very much capacitance, the RMS input current is very low. In addition, a bank of MLCCs helps to handle the switching current and keeps the switching loop tight for EMI.
+                    </p>
+                    <p>
+                        On the output, the transformer output is rectified by two Silicon Carbide diodes that support ample current. A Coilcraft AGP4233 100 microhenry inductor is used since it supports plenty of current (both RMS and saturation) while still having the high inductance demanded by this topology. 
+                    </p>
+                    <p>
+                        For output cap, I am using a bank of 10x 33 microfarad aluminum-polymer capacitors with 40mOhm ESR. This creates a bulk cap of 330 microfarad / 4 mOhm, which keeps output ripple minimal. Of course, there are also MLCC output caps nearby the output terminals to keep the output loop clean.
+                    </p>
+                    <p>
+                        Overall low-voltage biasing on the primary side was performed using a AD / LT 5040 flyback converter from the secondary side (12V input). This ensures that all switching is definitely disabled if the Grounded Low Voltage System is turned off, and eliminates the need for a tertiary winding or other creative bias solution (though increases cost).
+                    </p>
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/DCDC_PowerStageOutput.png" alt="DC-DC Primary Side Power Stage" class="project-figure__img">
+                            <figcaption class="project-figure__caption">Secondary-side power stage 3D view, see schematic for details</figcaption>
+                        </figure>
+                    </div>
+                    <div class="entry__row">
+                        <span class="entry__title">Protections</span>
+                    </div>
+                    <p>
+                        Output OVP is implemented on the GLV side using an analog comparator with a D-latch based hiccup mode implementation. This is a simple way to achieve OVP protection, although it has some caveats. With the existing implementation of hiccup-mode, if a fault condition exists, a fault is thrown and it will stop switching. The converter will then wait for a period of time set by RC to retry. If the fault condition happens again, the process will repeat. However, if the fault condition persists while the converter is in the hold period, the OVP will fail to protect the converter. This would be very perplexing if the output voltage remained above the threshold when not switching, as the delay is approx. 1 second, and the threshold is 60V, so this failure mode was largely ignored. There is almost certainly a better way to design this for hiccup mode protection, but part of the goal was to make it simple to turn this protection into a basic one-shot latch with minimal rework (which will likely be used on the vehicle). If the converter is operating correctly, there is no reason that OVP will activate without other parts of the system being seriously wrong, so turning it off permanently until vehicle restart is a safer choice.
+                    </p>
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/OCP_Fault.png" alt="OCP fault" class="project-figure__img">
+                            <figcaption class="project-figure__caption">Fault Latch Implementation, schematic snippet</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        OCP is implemented on the load outputs using a current sense resistor and sense amplifier. This is then compared to a reference and latched using the same protocol as OCP. Also, the Peak-Current-Mode control architecture plus a 50\% duty cycle cap from the PWM controller is already an effective overcurrent protection to prevent from saturating the transformer core, and allowing output voltage to droop.
+                    </p>
+                    <div class="entry__row">
+                        <span class="entry__title">Enable Logic and Soft-Start</span>
+                    </div>
+                    <p>
+                        The enable signal is critical on this converter since for the faults to work effectively, they must be able to actually disable switching on the PWM converter. This is done via 2 redundant methods on the secondary side and on the primary side.
+                    </p>
+                    <p>
+                        The secondary side is clamped at the output of the ADUM4190 error amplifier / compensator, just before the digital isolator passes the signal across the barrier. This clamping MOSFET both holds the control voltage low and prevents the control loop from windup while the converter is disabled. This is not officially reccomended, since it is basically forcing the output of the op-amp low. However, the soft start is implemented by an RC circuit from the reference to the non-inverting terminal of the op-amp with a similar clamp on the terminal. Thus, the op-amp is also commanding zero volts on the output when the converter is disabled. From bench testing, under 5mA is actually pulled by the clamps which is well under the rated 11mA of each pin of the ADUM4190.
+                    </p>
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/softstart.png" alt="soft start implementation" class="project-figure__img">
+                            <figcaption class="project-figure__caption">Secondary-side enable logic and soft-start, schematic snippet</figcaption>
+                        </figure>
+                    </div>
+                    <p>
+                        Additionally, a digital isolator is used to clamp the COMP node on the primary side. This serves to ensure that the PWM controller will see a close-to-zero COMP voltage when disabled and effectively disable switching. This is redundant, but makes it pretty hard for both methods to fail. Realisitically, if these cause damage to the ADUM4190, it will either command zero current (disabling the converter, safe) or float (commanding full current, which will trip OVP and then clamp the COMP node).
+                    </p>
+                <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/DCDC_TopView.png" alt="DCDC Top View" class="project-figure__img">
+                            <figcaption class="project-figure__caption">2-Sw Forward Top 3D View</figcaption>
+                        </figure>
+                    </div>
+                <div class="pdf-attachment">
+                        <a href="../images/TER_DCDC27_A.pdf" target="_blank" rel="noopener noreferrer" class="pdf-attachment__thumb" aria-label="Open schematic PDF">
+                            <iframe src="../images/TER_DCDC27_A.pdf#toolbar=0&navpanes=0&scrollbar=0&view=Fit" class="pdf-attachment__embed" tabindex="-1" aria-hidden="true"></iframe>
+                        </a>
+                        <div class="pdf-attachment__body">
+                            <span class="pdf-attachment__title">2-Switch Forward Full Schematic and Composite (Rev A)</span>
+                            <span class="pdf-attachment__meta">PDF &middot; Sheet 1 Preview</span>
+                            <div class="pdf-attachment__actions">
+                                <a href="../images/TER_DCDC27_A.pdf" download class="u-link u-link--strong">Download PDF &darr;</a>
+                                <a href="../images/TER_DCDC27_A.pdf" target="_blank" rel="noopener noreferrer" class="u-link">Open &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="entry__row">
+                        <span class="entry__title">Simulation</span>
+                    </div>
+                    <p>
+                        To make sure the converter would work properly and be stable, it was simulated in Simplis. I used the built-in UC3845 PWM controller model, with a parameterized op-amp to match the ADUM4190's transfer characteristics. A VCVS was used to emulate the digital isolator stage of the ADUM4190 and add the lower frequency pole. The converter was configured to switch at 225kHz, and the crossover frequency was set to approx. 6kHz at 60 degrees of phase margin. This design is intentionally quite slow as the only downstream devices are also switching power converters, so as an intermediate bus converter of sorts, stability is a greater priority than extreme transient performance as any transients will be damped heavily by downstream converters
+                    </p>
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/simplis_AC.png" alt="Simplis AC Simulation" class="project-figure__img">
+                            <figcaption class="project-figure__caption">Simplis AC simulation</figcaption>
+                        </figure>
+                    </div>
+                    <div class="entry__row">
+                        <span class="entry__title">Bench Testing</span>
+                    </div>
+                    <p>
+                        Tuning and testing is ongoing (11/28/2026). This section will be updated. However, initial tests display good performance and efficiency for this stage.
+                    </p>
+                    <p>
+                        Before powering the primary side, all protection features were checked and confirmed to have appropriate operation as designed. Additionally, the enable and disable logic worked as intended, and current inputs to control logic were as expected. Gates were driven appropriately, and waveforms matched expected waveforms. Soft-start showed the appropriate ramp on the noninverting terminal of the ADUM4190 op-amp.
+                    </p>
+                    <p>
+                        Under an initial efficiency test, a nominal 200W load at nominal 350V input yielded a 91% efficiency for this stage, which is pretty decent and within expectations. The biggest losses stem from the primary side MOSFETS and the secondary side diodes.
+                    </p>
+                    <p>
+                        With the transformer installed, the converter outputs solid 48V (well, 47.91V), and maintains excellent regulation under load.
+                    </p> 
+                    <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/DCDC_Bench.jpg" alt="Simplis AC Simulation" class="project-figure__img">
+                            <figcaption class="project-figure__caption">2-Switch Forward Bench Testing, with PGOOD!</figcaption>
+                        </figure>
+                    </div>
                 </article>
+                
 
-                <article class="entry">
-                    <div class="entry__row">
-                        <span class="entry__title">Stage 2: Coolant Pump Synchronous Buck</span>
-                        <span class="entry__right">48V to 11.5V, 13A</span>
-                    </div>
-                    <ul class="entry__bullets">
-                        <li>Placeholder for powertrain thermal considerations, inductor sizing, and efficiency estimates.</li>
-                    </ul>
-                </article>
-
-                <article class="entry">
-                    <div class="entry__row">
-                        <span class="entry__title">Stage 3: LV Battery Charger CC/CV Synchronous Buck</span>
-                        <span class="entry__right">48V to 14.5V, 9A</span>
-                    </div>
-                    <ul class="entry__bullets">
-                        <li>Placeholder for constant-current / constant-voltage control loop and protection circuitry.</li>
-                    </ul>
-                </article>
+                
             </div>
         </section>
 
-        <section id="testing" class="doc-section">
-            <h2 class="section-heading">Simulation &amp; Bench Testing</h2>
+        <section id="lv-charger" class="doc-section">
+            <h2 class="section-heading">Stage 2.1: LV Battery Charger CC/CV Sync Buck</h2>
             <div class="indented-prose">
+                <article class="entry">
+                    <div class="entry__row">
+                        <span class="entry__title">Overview</span>
+                    </div>
+                </article>
                 <p>
-                    Placeholder section for SPICE/SIMPLIS AC response plots, thermal imaging, and hardware bring-up results.
+                    This converter has a much simpler design requirements list than that of the 2-switch forward. This synchronous buck needs to be efficient, and support constant current / constant voltage regulation to recharge the low-voltage battery while providing power to the safety systems the battery is powering.
+                </p>
+            
+                <article class="entry">
+                    <div class="entry__row">
+                        <span class="entry__title">
+                            Specifications
+                        </span>
+                    </div>
+                </article>
+                <p>
+                    On this revision, the output is regulated at 14.5V / 9A. This puts the output voltage at the ideal charging voltage for the ReLiOn RB5 low voltage battery. Since expected low-voltage load is approximately 4 amps (~48W), this would allow continuous charging at 5A max current. However, there are some unknowns in the current demands of the low voltage system in regards to telemetry and onboard compute, so this may be adjusted lower later before installation.
+                </p>
+                <article class="entry">
+                    <div class="entry__row">
+                        <span class="entry__title">
+                            Component Selection
+                        </span>
+                    </div>
+                </article>
+                <p>
+                    The switching controller is an LM5190 from TI, which has a unique internal multi-control-loop implementation. It creates both a voltage control and current-control outer loop that handoff when a current limit condition is detected. This means that two seperate compensation networks are used to compensate the AC response in CC and in CV mode. This component integrates gate drivers and requires relatively minimal external passives along with having some convenient design tools to help tune the frequency response.
+                </p>
+                <p>
+                    MOSFETs are Infineon BSZ070N08LS5ATMA1, an incredibly small 3x3mm QFN-esque package fet that supports ample current (as long as I can keep it cool). In the final application, there will be a heat sink or heat pipe helping to move heat from these tiny FETs.
+                </p>
+                <p>
+                    Inductor is a Coilcraft 10.3 microhenry XGL1010. This is an overkill size, but helps to keep low DCR losses and ripple current.
+                </p>
+                <p>
+                    For output capacitance, 4x 50uF, 30mOhm tantalum capacitors are used. Tantalums provide a very compact package with low ESR and high capacitance for the size. While the low ESR supports low output ripple, the output ripple is fairly noncritical in this design due to the relatively-large battery it is feeding directly. 3x 100uF aluminum polymer capacitors are used at the input, and the switching loop as well as the output have MLCCs with decade seperation to keep high frequency current loop small and the output quiet. 
+                </p>
+                <div class="pdf-attachment">
+                        <a href="../images/LVCharger_A.pdf" target="_blank" rel="noopener noreferrer" class="pdf-attachment__thumb" aria-label="Open schematic PDF">
+                            <iframe src="../images/LVCharger_A.pdf#toolbar=0&navpanes=0&scrollbar=0&view=Fit" class="pdf-attachment__embed" tabindex="-1" aria-hidden="true"></iframe>
+                        </a>
+                        <div class="pdf-attachment__body">
+                            <span class="pdf-attachment__title">LV Charger Full Schematic and Composite (Rev A)</span>
+                            <span class="pdf-attachment__meta">PDF &middot; Sheet 1 Preview</span>
+                            <div class="pdf-attachment__actions">
+                                <a href="../images/LVCharger_A.pdf" download class="u-link u-link--strong">Download PDF &darr;</a>
+                                <a href="../images/LVCharger_A.pdf" target="_blank" rel="noopener noreferrer" class="u-link">Open &nearr;</a>
+                            </div>
+                        </div>
+                    </div>
+                <article class="entry">
+                    <div class="entry__row">
+                        <span class="entry__title">
+                            Layout
+                        </span>
+                    </div>
+                </article>
+                <div class="project-media-grid">
+                        <figure class="project-figure">
+                            <img src="../images/LVCHG_A.png" alt="LV Charger 3D view" class="project-figure__img">
+                            <figcaption class="project-figure__caption">LV Charger 3D view</figcaption>
+                        </figure>
+                    </div>
+                <p>
+                    Layout of this switcher was fairly straightforward, with decoupling used to keep current loops as small as possible. An AGND plane shields feedback and current-sense traces from switching noise as much as possible, with careful consideration for current return paths across the board. AGND is tied to PGND underneath the IC. Primary GND return is on the first inner layer.
+                </p>
+                <article class="entry">
+                    <div class="entry__row">
+                        <span class="entry__title">
+                            Testing
+                        </span>
+                    </div>
+                </article>
+                <p>
+                    On the bench, the converter behaved well with clean and extremely consistent switching. Pulse widths were constant for the load conditions, and the overall efficiency was measured at ~92% under nominal loading (6A). Once the CC/CV regulation was verified using CR mode of an E-Load, the converter was tested with an actual LiFePO4 battery and behaved as expected. Further testing is in progress.
                 </p>
             </div>
         </section>
-
+        <section id="pump-buck" class="doc-section">
+            <h2 class="section-heading">Stage 2.2: Pump Power Sync Buck</h2>
+            <div class="indented-prose">
+                <p>
+                    This converter is designed using an LM5141Q switching controller. Design and testing is ongoing, and this will be updated! (11/28/2026)
+                </p>
+            </div>
+        </section>
         <footer class="doc-footer">
             <a href="../index.html#fsae" class="u-link">&larr; Back to Portfolio</a>
             <div class="doc-footer__nav">

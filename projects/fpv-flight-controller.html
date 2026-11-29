@@ -22,9 +22,9 @@
         <div class="sticky-bar__inner">
             <a href="../index.html" class="sticky-bar__name">James Young</a>
             <nav class="sticky-bar__nav" aria-label="Project sections">
-                <a href="#overview" class="sticky-bar__link">Overview</a>
-                <a href="#hardware" class="sticky-bar__link">Hardware</a>
-                <a href="#testing" class="sticky-bar__link">Testing</a>
+                <a href="#overview" class="sticky-bar__link">Overview &amp; Design Goals</a>
+                <a href="#hardware" class="sticky-bar__link">Hardware &amp; PCB Layout</a>
+                <a href="#testing" class="sticky-bar__link">Firmware &amp; Testing</a>
                 <a href="../index.html#personal-projects" class="u-link">&larr; All Projects</a>
             </nav>
         </div>
@@ -109,13 +109,19 @@
         </section>
 
         <section id="testing" class="doc-section">
-            <h2 class="section-heading">Firmware &amp; Flight Testing</h2>
+            <h2 class="section-heading">Firmware &amp; Testing</h2>
             <div class="indented-prose">
                 <p>
                     For an initial bench test, I used an E-load to ensure all power rails are functioning as they should. A quick oscilloscope probe of the switch nodes on the switchers made sure that they were operating correctly and looked stable, and taking them all up to nominal and max loads showed no issues.
                 </p>
+                <div class="project-media-grid">
+                    <figure class="project-figure">
+                        <img src="../images/30G4HD_Bench.jpg" alt="Flight controller PCB render" class="project-figure__img">
+                        <figcaption class="project-figure__caption">30x30 PCB top view / 3D render</figcaption>
+                    </figure>
+                </div>
                 <p>
-                    Firmware was a bigger hurdle, since this was an unusual microcontroller and gyro combination at the time. Once I got a firmware flashed, I remapped the resources to set it up and put it on a 6s / 5in FPV drone for testing. Under a hover, it flew just as expected!
+                    Firmware was a bigger hurdle, since this was an unusual microcontroller and gyro combination at the time. Once I got a firmware flashed, I remapped the resources to set it up and put it on a 6s / 5in FPV drone for testing. Under a hover, it flew just as expected! I currently have no ongoing issues with this flight controller, though in a second revision I would switch to castellated edge solder pads to improve workability and pad robustness.
                 </p>
             </div>
         </section>
